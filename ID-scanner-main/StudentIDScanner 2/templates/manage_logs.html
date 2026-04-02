@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Logs - Student Lab & Library Entry System{% endblock %}
+
+{% block header_title %}Manage Attendance Logs{% endblock %}
+
+{% block extra_css %}
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+<!-- DateRangePicker CSS -->
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css">
+{% endblock %}
+
+{% block content %}
+<div class="card mt-4">
+    <div class="card-body">
+        <!-- Filters -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                    <input type="text" class="form-control" id="dateRange" placeholder="Select Date Range">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                    <input type="text" class="form-control" id="studentFilter" placeholder="Filter by Student">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                    <input type="text" class="form-control" id="admissionFilter" placeholder="Filter by Admission No">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-danger w-100" id="deleteSelectedBtn">
+                    <i class="fas fa-trash"></i> Delete Selected
+                </button>
+            </div>
+        </div>
+        
+        <!-- Logs Table -->
+        <div class="table-responsive">
+            <table id="logs-table" class="table">
+                <thead>
+                    <tr>
+                        <th>
+                            <input type="checkbox" id="selectAll">
+                        </th>
+                        <th>Date</th>
+                        <th>Admission No</th>
+                        <th>Register No</th>
+                        <th>Name</th>
+                        <th>Entry Time</th>
+                        <th>Exit Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- DateRangePicker JS -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        // Initialize DateRangePicker
+        $('#dateRange').daterangepicker({
+            autoUpdateInput: false,
+            locale: {
+                cancelLabel: 'Clear'
+            }
+        });
+        
+        $('#dateRange').on('apply.daterangepicker', function(ev, picker) {
+            $(this).val(picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY'));
+        });
+        
+        $('#dateRange').on('cancel.daterangepicker', function(ev, picker) {
+            $(this).val('');
+        });
+        
+        // Initialize DataTable
+        const table = $('#logs-table').DataTable({
+            ajax: {
+                url: '/api/attendance_logs',
+                dataSrc: 'logs'
+            },
+            columns: [
+                {
+                    data: null,
+                    render: function(data, type, row) {
+                        return `<input type="checkbox" class="log-select" 
+                            data-date="${row.date}"
+                            data-admission="${row.admission_no}"
+                            data-entry="${row.entry_time}">`;
+                    }
+                },
+                { data: 'date' },
+                { data: 'admission_no' },
+                { data: 'register_no' },
+                { data: 'name' },
+                { data: 'entry_time' },
+                { data: 'exit_time' },
+                { data: 'status' }
+            ],
+            order: [[1, 'desc']], // Sort by date descending
+            pageLength: 25
+        });
+        
+        // Select All checkbox
+        $('#selectAll').change(function() {
+            $('.log-select').prop('checked', $(this).prop('checked'));
+        });
+        
+        // Individual checkbox change
+        $(document).on('change', '.log-select', function() {
+            const totalCheckboxes = $('.log-select').length;
+            const checkedCheckboxes = $('.log-select:checked').length;
+            $('#selectAll').prop('checked', totalCheckboxes === checkedCheckboxes);
+        });
+        
+        // Delete Selected button
+        $('#deleteSelectedBtn').click(function() {
+            const selectedLogs = $('.log-select:checked').map(function() {
+                return {
+                    date: $(this).data('date'),
+                    admission_no: $(this).data('admission'),
+                    entry_time: $(this).data('entry')
+                };
+            }).get();
+            
+            if (selectedLogs.length === 0) {
+                alert('Please select logs to delete');
+                return;
+            }
+            
+            if (confirm(`Are you sure you want to delete ${selectedLogs.length} selected logs?`)) {
+                $.ajax({
+                    url: '/api/attendance_logs/batch_delete',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ logs: selectedLogs }),
+                    success: function(response) {
+                        if (response.success) {
+                            table.ajax.reload();
+                            alert('Selected logs deleted successfully');
+                        } else {
+                            alert('Error deleting logs: ' + response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Error deleting logs');
+                    }
+                });
+            }
+        });
+        
+        // Custom filtering
+        $('#studentFilter, #admissionFilter').on('keyup', function() {
+            table.draw();
+        });
+        
+        $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+            const studentFilter = $('#studentFilter').val().toLowerCase();
+            const admissionFilter = $('#admissionFilter').val().toLowerCase();
+            
+            const studentName = data[4].toLowerCase(); // Name column
+            const admissionNo = data[2].toLowerCase(); // Admission No column
+            
+            const matchesStudent = studentName.includes(studentFilter);
+            const matchesAdmission = admissionNo.includes(admissionFilter);
+            
+            return matchesStudent && matchesAdmission;
+        });
+    });
+</script>
+{% endblock %} 

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="upload-container">
+            <h2 class="mb-4"><i class="fas fa-file-excel"></i> Upload Student Data</h2>
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> 
+                Upload an Excel file containing student information. The file must have columns for admission_no, register_no, and name.
+            </div>
+            
+            <form id="upload-form" enctype="multipart/form-data">
+                <div class="file-upload-area">
+                    <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
+                    <h4>Drag & Drop Excel File</h4>
+                    <p>or</p>
+                    <input type="file" id="student-file" class="form-control mb-3" accept=".xlsx">
+                    <p class="text-muted small">Only .xlsx files are supported</p>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload Student Data
+                    </button>
+                    <button type="button" id="download-template" class="btn btn-outline-secondary">
+                        <i class="fas fa-download"></i> Download Template
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="upload-container">
+            <h2 class="mb-4"><i class="fas fa-question-circle"></i> How to Prepare Your Data</h2>
+            
+            <div class="accordion" id="uploadInstructions">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                            Step 1: Download Template
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#uploadInstructions">
+                        <div class="accordion-body">
+                            Download the Excel template using the button above. This ensures your data will be in the correct format.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                            Step 2: Fill In Student Data
+                        </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#uploadInstructions">
+                        <div class="accordion-body">
+                            <p>Fill in the Excel file with your student data. Make sure to include:</p>
+                            <ul>
+                                <li><strong>admission_no</strong> - Unique identifier that matches the barcode on ID cards</li>
+                                <li><strong>register_no</strong> - Student's registration number</li>
+                                <li><strong>name</strong> - Full name of the student</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingThree">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                            Step 3: Upload the File
+                        </button>
+                    </h2>
+                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#uploadInstructions">
+                        <div class="accordion-body">
+                            <p>Save your Excel file and upload it using the form above. The system will validate your data and import it.</p>
+                            <p><strong>Note:</strong> Uploading a new file will replace all existing student data.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

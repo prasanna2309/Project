@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="add-student-container">
+            <h2 class="mb-4"><i class="fas fa-user-plus"></i> Add New Student</h2>
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> 
+                Use this form to add individual students to the system. For adding multiple students at once, use the Upload Data page.
+            </div>
+            
+            <form id="add-student-form">
+                <div class="mb-3">
+                    <label for="admission_no" class="form-label">Admission Number <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-id-badge"></i></span>
+                        <input type="text" class="form-control" id="admission_no" name="admission_no" placeholder="e.g., ur Adm N0" required>
+                    </div>
+                    <div class="form-text">This should match the barcode on the student's ID card.</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="register_no" class="form-label">Register Number <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-hashtag"></i></span>
+                        <input type="text" class="form-control" id="register_no" name="register_no" placeholder="e.g., REG123456" required>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="name" class="form-label">Student Name <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="e.g., John Smith" required>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Add Student
+                    </button>
+                    <button type="reset" class="btn btn-outline-secondary">
+                        <i class="fas fa-undo"></i> Reset Form
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="add-student-container mt-4">
+            <h3 class="mb-3"><i class="fas fa-list"></i> Recently Added Students</h3>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Admission No</th>
+                            <th>Register No</th>
+                            <th>Name</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-students">
+                        <tr>
+                            <td colspan="3" class="text-center">
+                                <div id="students-loading" class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Custom JS -->
+<script>
+    // JavaScript for add student functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const addStudentForm = document.getElementById('add-student-form');
+        const recentStudentsTable = document.getElementById('recent-students');
+        const loadingIndicator = document.getElementById('students-loading');
+        
+        // Load current students
+        loadStudents();
+        
+        // Handle form submission
+        if (addStudentForm) {
+            addStudentForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Get form data
+                const formData = new FormData(addStudentForm);
+                const studentData = {
+                    admission_no: formData.get('admission_no'),
+                    register_no: formData.get('register_no'),
+                    name: formData.get('name')
+                };
+                
+                try {
+                    // Send data to server
+                    const response = await fetch('/api/add_student', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(studentData)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        // Show success message
+                        alert('Student added successfully!');
+                        
+                        // Reset form
+                        addStudentForm.reset();
+                        
+                        // Reload students list
+                        loadStudents();
+                    } else {
+                        alert(`Error: ${result.message}`);
+                    }
+                } catch (error) {
+                    console.error('Error adding student:', error);
+                    alert('An error occurred while adding the student');
+                }
+            });
+        }
+        
+        // Function to load students
+        async function loadStudents() {
+            if (loadingIndicator) {
+                loadingIndicator.style.display = 'block';
+            }
+            
+            try {
+                const response = await fetch('/api/students');
+                const data = await response.json();
+                
+                if (data.success && recentStudentsTable) {
+                    const students = data.students;
+                    
+                    // Display only the 5 most recent students
+                    const recentStudents = students.slice(0, 5);
+                    
+                    // Create table rows
+                    const rows = recentStudents.map(student => `
+                        <tr>
+                            <td>${student.admission_no}</td>
+                            <td>${student.register_no || '-'}</td>
+                            <td>${student.name}</td>
+                        </tr>
+                    `).join('');
+                    
+                    // Update table
+                    recentStudentsTable.innerHTML = rows || '<tr><td colspan="3" class="text-center">No students found</td></tr>';
+                } else {
+                    recentStudentsTable.innerHTML = '<tr><td colspan="3" class="text-center">Error loading students</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading students:', error);
+                if (recentStudentsTable) {
+                    recentStudentsTable.innerHTML = '<tr><td colspan="3" class="text-center">Error loading students</td></tr>';
+                }
+            } finally {
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'none';
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

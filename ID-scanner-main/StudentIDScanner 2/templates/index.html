@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="scanner-container">
+            <h2 class="mb-4"><i class="fas fa-barcode"></i> Barcode Scanner</h2>
+            
+            <div class="barcode-input-container mb-4" id="scanner-area">
+                <label for="barcode-input" class="form-label">Scan or enter admission number</label>
+                <input type="text" 
+                       id="barcode-input" 
+                       class="form-control form-control-lg text-center" 
+                       placeholder="Scan barcode automatically — or type admission number and press Enter" 
+                       autocomplete="off"
+                       autofocus
+                       aria-label="Barcode scan input">
+                <p class="small text-muted mt-1 mb-0">Scan anytime — no need to click. The scanner reads the barcode automatically.</p>
+                <div class="scanner-status mt-2">
+                    <span id="scanning-status" class="badge bg-success">Ready — scan barcode</span>
+                </div>
+            </div>
+            
+            <div class="mt-3 text-center">
+                <p class="text-muted">
+                    <i class="fas fa-info-circle"></i> 
+                    Point the scanner at the student ID barcode — it reads automatically. Or type the admission number and press Enter.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Student Info Display -->
+        <div id="student-info" class="scanner-container">
+            <!-- Content will be populated by JavaScript -->
+        </div>
+        
+        <!-- Instructions -->
+        <div class="scanner-container">
+            <h3 class="mb-3"><i class="fas fa-info-circle"></i> Instructions</h3>
+            <ol class="list-group list-group-numbered mb-0">
+                <li class="list-group-item">Connect the USB barcode scanner to your computer</li>
+                <li class="list-group-item">Open this page (Barcode tab) and wait for "Ready — scan barcode"</li>
+                <li class="list-group-item">Point the scanner at the student ID barcode and press the scan button</li>
+                <li class="list-group-item">The code will be read automatically (no need to click the box first)</li>
+                <li class="list-group-item">Student details and a beep will confirm the scan</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='sounds/beep.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="logs-container">
+    <div class="logs-header d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-clipboard-check"></i> Attendance Records</h2>
+        
+        <div>
+            <button id="download-logs" class="btn btn-success">
+                <i class="fas fa-download"></i> Download Excel
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="dateRange">Date Range</label>
+                        <input type="text" class="form-control" id="dateRange" placeholder="Select date range">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="studentFilter">Student Name</label>
+                        <input type="text" class="form-control" id="studentFilter" placeholder="Filter by student name">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="admissionFilter">Admission No</label>
+                        <input type="text" class="form-control" id="admissionFilter" placeholder="Filter by admission no">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="statusFilter">Status</label>
+                        <select class="form-control" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="Completed">Completed</option>
+                            <option value="In Library">In Library</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table logs-table">
+            <thead>
+                <tr>
+                    <th>Admission No</th>
+                    <th>Register No</th>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Entry Time</th>
+                    <th>Exit Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="logs-table-body">
+                <tr>
+                    <td colspan="8" class="text-center">
+                        <div id="logs-loading" class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="logs-container">
+    <h3 class="mb-3"><i class="fas fa-chart-bar"></i> Attendance Summary</h3>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-header">Today's Attendance</div>
+                <div class="card-body">
+                    <h5 class="card-title" id="today-count">Loading...</h5>
+                    <p class="card-text">Students scanned today</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">Complete Records</div>
+                <div class="card-body">
+                    <h5 class="card-title" id="complete-count">Loading...</h5>
+                    <p class="card-text">Students with entry & exit</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-header">In Progress</div>
+                <div class="card-body">
+                    <h5 class="card-title" id="progress-count">Loading...</h5>
+                    <p class="card-text">Students currently inside</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="alert alert-info mt-3">
+        <i class="fas fa-info-circle"></i> 
+        The attendance records are stored in Excel format and can be downloaded for further analysis.
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<!-- DateRangePicker CSS -->
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css">
+{% endblock %}
+
+{% block extra_js %}
+<!-- DateRangePicker JS -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/logs.js') }}"></script>
+
+<script>
+    // Initialize DateRangePicker
+    $(document).ready(function() {
+        $('#dateRange').daterangepicker({
+            autoUpdateInput: false,
+            locale: {
+                cancelLabel: 'Clear'
+            }
+        });
+        
+        $('#dateRange').on('apply.daterangepicker', function(ev, picker) {
+            $(this).val(picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY'));
+            loadAttendanceLogs();
+        });
+        
+        $('#dateRange').on('cancel.daterangepicker', function(ev, picker) {
+            $(this).val('');
+            loadAttendanceLogs();
+        });
+
+        // Add event listeners for filters
+        $('#studentFilter, #admissionFilter, #statusFilter').on('change keyup', function() {
+            loadAttendanceLogs();
+        });
+                    
+        // Initialize download button
+        $('#download-logs').click(function() {
+            const dateRange = $('#dateRange').val();
+            const studentName = $('#studentFilter').val();
+            const admissionNo = $('#admissionFilter').val();
+            const status = $('#statusFilter').val();
+
+            let url = '/api/attendance_logs/export?delete_after=true&';
+            if (dateRange) {
+                const [start, end] = dateRange.split(' - ');
+                url += `start_date=${moment(start, 'MM/DD/YYYY').format('YYYY-MM-DD')}&`;
+                url += `end_date=${moment(end, 'MM/DD/YYYY').format('YYYY-MM-DD')}&`;
+            }
+            if (studentName) url += `student_name=${encodeURIComponent(studentName)}&`;
+            if (admissionNo) url += `admission_no=${encodeURIComponent(admissionNo)}&`;
+            if (status) url += `status=${encodeURIComponent(status)}&`;
+
+            window.location.href = url.slice(0, -1); // Remove trailing &
+        });
+    });
+</script>
+{% endblock %}

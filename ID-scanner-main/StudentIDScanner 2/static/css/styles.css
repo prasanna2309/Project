@@ -1,0 +1,536 @@
+/* Theme Variables */
+:root {
+    /* Light Theme (default) */
+    --bg-primary: #f5f8fa;
+    --bg-secondary: #ffffff;
+    --text-primary: #333333;
+    --text-secondary: #555555;
+    --border-color: #e0e0e0;
+    --shadow-color: rgba(0, 0, 0, 0.08);
+    --accent-color: #3498db;
+    --accent-hover: #2980b9;
+    --success-color: #2ecc71;
+    --danger-color: #e74c3c;
+    --card-bg: #ffffff;
+    --input-bg: #ffffff;
+    --input-border: #dddddd;
+    --table-header-bg: #f4f4f4;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d2d;
+    --text-primary: #ffffff;
+    --text-secondary: #cccccc;
+    --border-color: #404040;
+    --shadow-color: rgba(0, 0, 0, 0.2);
+    --accent-color: #3498db;
+    --accent-hover: #2980b9;
+    --success-color: #2ecc71;
+    --danger-color: #e74c3c;
+    --card-bg: #2d2d2d;
+    --input-bg: #333333;
+    --input-border: #404040;
+    --table-header-bg: #333333;
+}
+
+/* Main Container Styles */
+body {
+    background-color: var(--bg-primary);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.app-container {
+    max-width: 1200px;
+    margin: 20px auto;
+}
+
+/* Header Styles */
+header {
+    margin-bottom: 30px;
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 15px;
+}
+
+.logo-section {
+    flex-shrink: 0;
+}
+
+.sona-logo {
+    height: 80px;
+    width: auto;
+}
+
+.title-section {
+    flex: 1;
+    text-align: center;
+}
+
+.college-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+}
+
+.department-name {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin: 5px 0 0 0;
+    padding: 0;
+}
+
+.system-name {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin: 0;
+    padding: 0;
+}
+
+.controls-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+.theme-toggle {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 5px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.theme-toggle:hover {
+    background-color: var(--border-color);
+    color: var(--accent-color);
+}
+
+.admin-dropdown {
+    display: inline-block;
+}
+
+.page-title {
+    color: var(--text-primary);
+    margin-bottom: 30px;
+    font-weight: 600;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.navigation-tabs {
+    margin-bottom: 30px;
+}
+
+.nav-link {
+    color: var(--text-secondary);
+    font-weight: 500;
+    padding: 10px 15px;
+}
+
+.nav-link.active {
+    font-weight: 600;
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.nav-link i {
+    margin-right: 8px;
+}
+
+/* Content Containers */
+.scanner-container, 
+.upload-container, 
+.logs-container,
+.add-student-container {
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    box-shadow: 0 2px 10px var(--shadow-color);
+    padding: 25px;
+    margin-bottom: 30px;
+    height: auto;
+    min-height: 100%;
+}
+
+/* Scanner Styles */
+.barcode-input-container {
+    margin-bottom: 20px;
+}
+
+.barcode-input-container .form-control-lg {
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+    border-radius: 8px;
+    border: 2px solid var(--input-border);
+}
+
+.barcode-input-container .form-control-lg:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+}
+
+.scanner-status {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 8px;
+    border: 2px solid var(--border-color);
+    margin-bottom: 20px;
+    overflow: visible;
+}
+
+#scanner-video {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+#scanner-canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+}
+
+.scanner-status-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 3;
+}
+
+.scanner-guides {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.scanner-controls {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+/* Student Info Display */
+#student-info {
+    display: none;
+    height: auto;
+    min-height: 100px;
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+.fade-out {
+    animation: fadeOut 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* Upload Styles */
+.file-upload-area {
+    border: 2px dashed #3498db;
+    border-radius: 8px;
+    padding: 30px;
+    text-align: center;
+    background: #f8fafc;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+.file-upload-area:hover {
+    background: #eef5fc;
+}
+
+.file-upload-icon {
+    font-size: 48px;
+    color: #3498db;
+    margin-bottom: 15px;
+}
+
+.highlight {
+    background: #e3f2fd;
+    border-color: #2196f3;
+}
+
+/* Logs Table Styles */
+.logs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.logs-table th {
+    background-color: #f4f4f4;
+    color: #555;
+    font-weight: 600;
+}
+
+.logs-table td, .logs-table th {
+    padding: 12px 15px;
+    vertical-align: middle;
+}
+
+/* Card Styles */
+.card {
+    background: var(--card-bg);
+    border: none;
+    box-shadow: 0 2px 8px var(--shadow-color);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    border-bottom: none;
+    font-weight: 600;
+}
+
+/* Button Styles */
+.btn {
+    border-radius: 5px;
+    padding: 8px 16px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background-color: #3498db;
+    border-color: #3498db;
+}
+
+.btn-primary:hover {
+    background-color: #2980b9;
+    border-color: #2980b9;
+}
+
+.btn-success {
+    background-color: #2ecc71;
+    border-color: #2ecc71;
+}
+
+.btn-success:hover {
+    background-color: #27ae60;
+    border-color: #27ae60;
+}
+
+.btn-danger {
+    background-color: #e74c3c;
+    border-color: #e74c3c;
+}
+
+.btn-danger:hover {
+    background-color: #c0392b;
+    border-color: #c0392b;
+}
+
+/* Form Styles */
+.form-control {
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--input-border);
+    border-radius: 5px;
+    padding: 10px 15px;
+}
+
+.form-control:focus {
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--accent-color);
+}
+
+.form-label {
+    font-weight: 500;
+    color: #444;
+}
+
+.input-group-text {
+    background-color: var(--bg-secondary);
+    border-color: var(--input-border);
+    color: var(--text-secondary);
+}
+
+/* Alert Styles */
+.alert {
+    border-radius: 5px;
+    border: none;
+}
+
+.alert-info {
+    background-color: #e3f2fd;
+    color: #0c5460;
+}
+
+/* Accordion Styles */
+.accordion-button:not(.collapsed) {
+    background-color: #e3f2fd;
+    color: #0c5460;
+}
+
+.accordion-button:focus {
+    box-shadow: none;
+    border-color: #3498db;
+}
+
+/* Footer Styles */
+footer {
+    padding: 15px 0;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* Media Queries */
+@media (max-width: 768px) {
+    .header-top {
+        flex-direction: column;
+        gap: 15px;
+        padding-bottom: 15px;
+    }
+    
+    .logo-section {
+        text-align: center;
+    }
+    
+    .sona-logo {
+        height: 60px;
+    }
+    
+    .title-section {
+        flex: 1;
+    }
+    
+    .college-name {
+        font-size: 1.1rem;
+    }
+    
+    .department-name,
+    .system-name {
+        font-size: 0.85rem;
+    }
+    
+    .controls-section {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .video-container {
+        aspect-ratio: 4/3;
+    }
+    
+    .scanner-container {
+        padding: 15px;
+    }
+    
+    .scanner-controls button {
+        width: 100%;
+    }
+    
+    .logs-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .card {
+        margin-bottom: 15px;
+    }
+}
+
+/* Table Styles */
+.table {
+    color: var(--text-primary);
+}
+
+.table thead th {
+    background-color: var(--table-header-bg);
+    color: var(--text-primary);
+}
+
+.table tbody tr {
+    background-color: var(--bg-secondary);
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.075);
+    transition: background-color 0.2s ease;
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.theme-toggle:hover {
+    background: var(--bg-primary);
+}
+
+.theme-toggle i {
+    font-size: 1.2em;
+}
+
+/* Logo Styles */
+.logo-container {
+    text-align: left;
+    margin-top: -10px;
+}
+
+.logo-container img {
+    max-width: 300px;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px var(--shadow-color);
+}
+
+@media (max-width: 768px) {
+    .logo-container img {
+        max-width: 200px;
+    }
+}
